@@ -3,10 +3,13 @@ package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.cont
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.dto.ProductDto;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service.ProductService;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "*")
@@ -38,6 +41,18 @@ public class ProductController {
         return ResponseEntity.ok(product);
 
     }
+    //Sorting
+    @GetMapping("/sorted")
+    public ResponseEntity<List<ProductDto>> getSortedProduct(
+         @RequestParam(defaultValue = "price") String sortBy,
+           @RequestParam(defaultValue = "asc") String direction
+    )
+    {
+        List<ProductDto> productDtos = productService.getSortedProduct(sortBy,direction);
+        return ResponseEntity.ok(productDtos);
+    }
+
+
 
 
 

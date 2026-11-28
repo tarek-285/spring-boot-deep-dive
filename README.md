@@ -170,13 +170,38 @@ it only return row data .no meta data about paginaton or slice or dividing part
 * **Controller(ProductController)** layer accept pageSize , pageNumber and set a default pagesize and pageNumber
 * **ServiceLayer(ProductService)** create a Pageable instance by PageRequest.of(pageNumber , pageSize) and then call the repository layer with the instance
 * **Repository Layer** have default derived query that run execute sql 
-```
+```azure
 select * from 
 products 
 limit 10, offset 0
 
 ```
+### Sorting 
 
+Paganation control how many record should retrieved
+
+**Sotring** control the order in which those records are retrieved
+```azure
+SELECT *
+FROM products
+ORDER BY price ASC;
+```
+Spring data JPA provide the sort class .
+```java
+Sort sort = Sort.by("price").descending;
+Sort sort = Sort.by("price").ascending;
+```
+
+**Sotring by muiltiple field**
+
+```java
+import org.springframework.data.domain.Sort;
+
+Sort sort = Sort.by(
+        Sort.Order.asc("categoty"),
+        Sort.Order.desc("price")
+);
+```
 
 
 
