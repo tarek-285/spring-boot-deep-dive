@@ -3,6 +3,7 @@ package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.serv
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.dto.ProductDto;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.repository.ProductRepository;
+import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.ProductParamtoSort;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
@@ -13,10 +14,13 @@ import java.util.Set;
 public class ProductService {
 
    private final ProductRepository productRepository;
+   private final ProductParamtoSort productParamtoSort;
 
-   public  ProductService(ProductRepository productRepository)
+   public  ProductService(ProductRepository productRepository,
+                          ProductParamtoSort productParamtoSort)
    {
       this.productRepository= productRepository;
+      this.productParamtoSort=productParamtoSort;
    }
    private  final Set<String> Allowed_SORT_FIELD= Set.of("category","price", "name" ,"stock");
 
@@ -54,5 +58,13 @@ public class ProductService {
      return productRepository.findAllProjectBy(sort);
 
   }
+  // multi parameter sorting
+   public List<ProductDto> getSortedProduct(List<String> sortList)
+   {
+
+      Sort sort= productParamtoSort.paramToSort(sortList);
+      return productRepository.findAllProjectBy(sort);
+   }
+
 
 }

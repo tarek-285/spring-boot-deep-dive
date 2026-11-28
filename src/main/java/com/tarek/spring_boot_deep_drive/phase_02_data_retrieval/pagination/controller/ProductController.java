@@ -7,6 +7,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,7 +23,7 @@ public class ProductController {
         this.productService=productService;
     }
 
-    @GetMapping
+    @GetMapping("/paginated")
     public ResponseEntity<Page<ProductDto>> getAllProduct(
             @RequestParam(defaultValue = "0") int pageNumber ,
             @RequestParam(defaultValue = "10") int pageSize
@@ -51,6 +52,17 @@ public class ProductController {
         List<ProductDto> productDtos = productService.getSortedProduct(sortBy,direction);
         return ResponseEntity.ok(productDtos);
     }
+    //multiple parameter sorting
+    @GetMapping()
+    public ResponseEntity<List<ProductDto>> getSortedProduct(
+            @RequestParam MultiValueMap<String ,String > param
+            ){
+        ;
+       List<ProductDto> products= productService.getSortedProduct(param.get("sort"));
+       return ResponseEntity.ok(products);
+    }
+
+
 
 
 
