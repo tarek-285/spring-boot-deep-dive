@@ -5,6 +5,7 @@ import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entit
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service.ProductService;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
@@ -23,14 +24,14 @@ public class ProductController {
         this.productService=productService;
     }
 
-    @GetMapping("/paginated")
-    public ResponseEntity<Page<ProductDto>> getAllProduct(
-            @RequestParam(defaultValue = "0") int pageNumber ,
-            @RequestParam(defaultValue = "10") int pageSize
-    ){
-        Page<ProductDto> products = productService.getProducts(pageNumber, pageSize);
-        return ResponseEntity.ok(products);
-    }
+//    @GetMapping
+//    public ResponseEntity<Page<ProductDto>> getAllProduct(
+//            @RequestParam(defaultValue = "0") int pageNumber ,
+//            @RequestParam(defaultValue = "10") int pageSize
+//    ){
+//        Page<ProductDto> products = productService.getProducts(pageNumber, pageSize);
+//        return ResponseEntity.ok(products);
+//    }
     @GetMapping("/category")
     public ResponseEntity<Slice<ProductDto>> getProductsByCategory(
             @RequestParam(defaultValue = "0") int pageNumber,
@@ -43,7 +44,7 @@ public class ProductController {
 
     }
     //Sorting
-    @GetMapping("/sorted")
+    @GetMapping("/sort")
     public ResponseEntity<List<ProductDto>> getSortedProduct(
          @RequestParam(defaultValue = "price") String sortBy,
            @RequestParam(defaultValue = "asc") String direction
@@ -53,7 +54,7 @@ public class ProductController {
         return ResponseEntity.ok(productDtos);
     }
     //multiple parameter sorting
-    @GetMapping()
+    @GetMapping("/sorted")
     public ResponseEntity<List<ProductDto>> getSortedProduct(
             @RequestParam MultiValueMap<String ,String > param
             ){
@@ -61,8 +62,14 @@ public class ProductController {
        List<ProductDto> products= productService.getSortedProduct(param.get("sort"));
        return ResponseEntity.ok(products);
     }
+//Spring suggest Pageable
+  @GetMapping
+  public ResponseEntity<Page<ProductDto>> getAlLProducts(Pageable pageable)
+  {
 
-
+     Page<ProductDto> p=productService.getSortedProduct(pageable);
+      return ResponseEntity.ok(p);
+  }
 
 
 

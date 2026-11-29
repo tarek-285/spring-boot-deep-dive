@@ -27,6 +27,7 @@ from Product u
     Page<ProductDto> findAllOnlyProduct(Pageable pageable);
 
    Page<ProductDto> findAllProjectBy(Pageable pageable);
+  // List<ProductDto> findAllProjectBy(Pageable pageable);
    Slice<ProductDto> findByCategory(String category , Pageable pageable);
    List<ProductDto>findAllProjectBy(Sort sort);
 
