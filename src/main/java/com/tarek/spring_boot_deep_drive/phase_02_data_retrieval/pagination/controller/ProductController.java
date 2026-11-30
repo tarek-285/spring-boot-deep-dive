@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -63,13 +64,23 @@ public class ProductController {
        return ResponseEntity.ok(products);
     }
 //Spring suggest Pageable
-  @GetMapping
-  public ResponseEntity<Page<ProductDto>> getAlLProducts(Pageable pageable)
-  {
 
-     Page<ProductDto> p=productService.getSortedProduct(pageable);
-      return ResponseEntity.ok(p);
-  }
+    @GetMapping
+    public ResponseEntity<Page<ProductDto>> getAlLProducts (Pageable pageable ,
+                                                            @RequestParam(required = false) String name,
+                                                            @RequestParam(required = false)List<String> category,
+                                                            @RequestParam(required = false)BigDecimal minPrice,
+                                                            @RequestParam(required = false)BigDecimal maxPrice,
+                                                            @RequestParam(required = false) BigDecimal minStock,
+                                                            @RequestParam(required = false) BigDecimal maxStock)
+
+
+    {
+
+       Page<ProductDto> p = productService.getAllProducts(pageable,name,category,minPrice,maxPrice,minStock,maxStock);
+        return ResponseEntity.ok(p);
+    }
+
 
 
 

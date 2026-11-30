@@ -205,5 +205,42 @@ Sort sort = Sort.by(
 
 #### multifield sorting in one endpoint 
 
+Use a List<String> sort or MultivaluedMap<string String> or Pageable in api endpoint paramatart .
+List and Multivalued make the freedoom to customize handling request paramente
+from list collect the all sort parameter add make add them in a SORT.ORDER list and then make a multivalied Sort instance
+```java
+Sort sort = Sort.by(sortOrderList);
+```
+2nd option Pageable 
+it wrapped sort and page in two page and sort instace
+getSort() 
+and them add somevalidation sort related ..
+othe rwise just pass the pageable instace  in the repo ,jpa repo accepect the pageable directly
 
+Pageable accept combined sorting and pagination more multi field sorted is possible very easily with the Pageable and this spring suggest way to handling request parameter .
 
+### Filtering 
+derived query help us to get the  filtered resultset
+
+```java
+import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
+
+List<Prtoduct> LfindByCategory(String category);
+
+Lista<Product> findByCompanyName(String companyName);
+
+List<Product> findByPriceGreaterThan(BigDecimal price);
+
+List<Product> findByNameContaining(String name);
+
+List<Product>  findByNameContainingIgnoreCase(String name);
+List<Product> findByPriceBetween(BigDecimal min , BigDecimal max);
+```
+#### Dynamic Filtering 
+In real world filter combination will be anything .
+Needs more and more derived query and manage the query is difficult
+Solution is **JpaSpecificationExecutor**
+
+### JPASpecificationExecutor 
+
+JPASpecificationExecutor allows us build query dynamically

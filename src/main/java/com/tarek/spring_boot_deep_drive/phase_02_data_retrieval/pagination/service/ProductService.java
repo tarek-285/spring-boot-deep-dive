@@ -6,8 +6,10 @@ import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.repos
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.PageableValidator;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.ProductParamtoSort;
 import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 
@@ -75,6 +77,24 @@ public class ProductService {
     pageableValidator.pageValidator(pageable);
    return productRepository.findAllProjectBy(pageable);
    }
+   //Filter+ Dynamic Filter + sorting + Pagination
+    public Page<ProductDto> getAllProducts(Pageable pageable,String name, List<String> categories, BigDecimal minPrice,
+                                        BigDecimal maxPrice, BigDecimal minStock ,BigDecimal maxStock)
+    {
+
+
+
+     Specification<Product> specification= CriteriaBuilder.build(name,categories,minPrice,maxPrice,minStock,maxStock);
+        pageableValidator.pageValidator(pageable);
+        return productRepository.findBy(specification,
+                q-> q.as(ProductDto.class).page(pageable));
+
+
+
+
+
+
+    }
 
 
 }
