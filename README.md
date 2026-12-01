@@ -244,3 +244,8 @@ Solution is **JpaSpecificationExecutor**
 ### JPASpecificationExecutor 
 
 JPASpecificationExecutor allows us build query dynamically
+
+**Specification<T>** we need a entity based specification 
+for creating predicate/method that helps latter in building a dynamic query.
+In a criteria building class we implement a specification instance.
+And then join all predicate dynamically based on request parameter.
