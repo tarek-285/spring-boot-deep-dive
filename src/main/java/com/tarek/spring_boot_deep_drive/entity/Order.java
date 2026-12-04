@@ -1,4 +1,4 @@
-package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity;
+package com.tarek.spring_boot_deep_drive.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -23,4 +23,6 @@ public class Order {
     private LocalDateTime orderDate;
     @OneToMany(mappedBy = "order",cascade = CascadeType.ALL)
     private List<OrderItem> orderItems =new ArrayList<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    private User user;
 }

@@ -223,7 +223,7 @@ Pageable accept combined sorting and pagination more multi field sorted is possi
 derived query help us to get the  filtered resultset
 
 ```java
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
+import com.tarek.spring_boot_deep_drive..entity.entity.Product;
 
 List<Prtoduct> LfindByCategory(String category);
 
@@ -249,3 +249,52 @@ JPASpecificationExecutor allows us build query dynamically
 for creating predicate/method that helps latter in building a dynamic query.
 In a criteria building class we implement a specification instance.
 And then join all predicate dynamically based on request parameter.
+
+## 04 Rest Api Engineering 
+
+### Rest API foundation 
+- Rest architectural principle 
+- HTTP method and their semantics 
+- https status code and correct usage 
+- request and response dto
+- Global exception handling 
+- request validation and custom validator 
+
+
+**Rest** stand for representational state transfer 
+It's an architectural style for designing network based application
+
+Server have one or many Resource State .(user1 ,user2, user3...., order1 , order2)
+In rest api call server send a response as Representation of requested state .
+In short rest api transfer a representation of a state of server.
+
+State is a resource ... user , products , order 
+api exposes those resources
+
+**API endpoint** should be noun not verb .because method already tells about action
+GET /api/users
+POST /api/users
+DELETE /api/user/1
+
+### SIX REST Architectural Constraints 
+1. Client -Server 
+2. Stateless
+3. Cacheable
+4. Layered System 
+5. Uniform Interface (consitance way to identify resource)
+6. Code on Demand
+
+### Lesson 2 
+Method tells the server what kind of operation the client intends to perform
+
+### HTTP methods
+
+- GET 
+- POST 
+- PUT 
+- PATCH 
+- DELETE 
+- HEAD 
+- OPERATIONS
+
+

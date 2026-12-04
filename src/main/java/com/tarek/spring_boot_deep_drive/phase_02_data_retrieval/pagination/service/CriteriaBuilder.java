@@ -1,7 +1,6 @@
 package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service;
 
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
-import org.springframework.data.domain.Pageable;
+import com.tarek.spring_boot_deep_drive.entity.Product;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;

@@ -1,4 +1,4 @@
-package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity;
+package com.tarek.spring_boot_deep_drive.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

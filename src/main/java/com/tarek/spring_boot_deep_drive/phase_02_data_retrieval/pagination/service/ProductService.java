@@ -1,18 +1,15 @@
 package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service;
 
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.dto.ProductDto;
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.repository.ProductRepository;
+import com.tarek.spring_boot_deep_drive.entity.Product;
+import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.PageableValidator;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.ProductParamtoSort;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.sql.Time;
-import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -91,8 +88,6 @@ public class ProductService {
         pageableValidator.pageValidator(pageable);
         return productRepository.findBy(specification,
                 q-> q.as(ProductDto.class).page(pageable));
-
-
 
 
 

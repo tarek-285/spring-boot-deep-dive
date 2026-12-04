@@ -1,12 +1,11 @@
-package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.repository;
+package com.tarek.spring_boot_deep_drive.repository;
 
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.dto.ProductDto;
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
+import com.tarek.spring_boot_deep_drive.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

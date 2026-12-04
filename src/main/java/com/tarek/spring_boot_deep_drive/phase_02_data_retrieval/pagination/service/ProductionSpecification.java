@@ -1,11 +1,10 @@
 package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service;
 
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
+import com.tarek.spring_boot_deep_drive.entity.Product;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 
 public class ProductionSpecification {
 

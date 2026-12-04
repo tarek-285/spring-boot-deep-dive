@@ -1,9 +1,7 @@
 package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.controller;
 
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.dto.ProductDto;
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.entity.Product;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service.ProductService;
-import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
