@@ -297,4 +297,14 @@ Method tells the server what kind of operation the client intends to perform
 - HEAD 
 - OPERATIONS
 
+### Implementation of HTTP method 
+
+#### OrderController 
+- place order *POST  /api/order* with body
+- get all Orders *GET  /api/order* 
+- get an order *GET*  /api/order/id
+- ful replace an order *PUT /api/order/id* with body
+- partial update an order *PATCH api/order/id* with body 
+- delete an order *DELETE api/order/id* no body
+
 

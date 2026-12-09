@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -22,7 +23,9 @@ public class OrderItem {
     private Order order ;
     @ManyToOne(fetch = FetchType.LAZY)
     private Product product;
-    private Long Quantity ;
+    private Integer quantity ;
     private BigDecimal unitePrice;
+    private BigDecimal subTotal;
+    private Instant createdAt = Instant.now();
 
 }

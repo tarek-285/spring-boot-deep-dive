@@ -1,6 +1,6 @@
 package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service;
 
-import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.dto.ProductDto;
+import com.tarek.spring_boot_deep_drive.dto.ProductDto;
 import com.tarek.spring_boot_deep_drive.entity.Product;
 import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.PageableValidator;

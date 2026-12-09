@@ -1,4 +1,4 @@
-package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.dto;
+package com.tarek.spring_boot_deep_drive.dto;
 
 import java.math.BigDecimal;
 
