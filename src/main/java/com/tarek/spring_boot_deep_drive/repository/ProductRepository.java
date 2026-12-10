@@ -38,9 +38,10 @@ where p.id IN :ids
 """)
     List<Product> findAllProductForUpdate(@Param("ids") Collection<Long> ids);
 
-   Page<ProductDto> findAllProjectBy(Pageable pageable);
-  // List<ProductDto> findAllProjectBy(Pageable pageable);
-   Slice<ProductDto> findByCategory(String category , Pageable pageable);
-   List<ProductDto>findAllProjectBy(Sort sort);
+    Page<ProductDto> findAllProjectBy(Pageable pageable);
+    // List<ProductDto> findAllProjectBy(Pageable pageable);
+    Slice<ProductDto> findByCategory(String category , Pageable pageable);
+    List<ProductDto>findAllProjectBy(Sort sort);
+
 
 }

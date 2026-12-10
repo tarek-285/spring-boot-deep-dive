@@ -23,20 +23,32 @@ public class ProductParamtoSort {
                 // collect the parts
                 String[] parts= sortParam.split(",");
 
+               String field ;
+                String direction;
                 //valid format
-                 if(parts.length!=2)
+                 if(parts.length>1)
                  {
                      System.out.println("parts length is "+parts.length);
-                     throw  new IllegalArgumentException("Invalid sorting format");
+                     direction= parts[1].trim();
+                     field = parts[0].trim();
+
                  }
-                //extract the field and direct
-                String field = parts[0].trim();
-                 String direction= parts[1].trim();
+                 else{
+                     field = parts[0].trim();
+                     direction= parts[1].trim();
+                 }
+
+
+
+
+
+
                 // allowed filed
                 if(!Allowed_SORT_FIELD.contains(field))
                 {
                     throw new IllegalArgumentException("Not allowed sorting field: "+field);
                 }
+
                 //default asc if not valid direction
               Sort.Direction sortDirection= direction.equalsIgnoreCase("desc")
                       ? Sort.Direction.DESC

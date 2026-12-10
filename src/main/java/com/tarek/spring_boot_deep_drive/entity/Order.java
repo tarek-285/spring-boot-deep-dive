@@ -27,5 +27,6 @@ public class  Order {
     private List<OrderItem> orderItems =new ArrayList<>();
     @ManyToOne(fetch = FetchType.LAZY)
     private User user;
+    private Integer totalProduct;
     private BigDecimal totalPrice;
 }

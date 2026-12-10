@@ -28,8 +28,7 @@ public class ProductService {
       this.productParamtoSort=productParamtoSort;
       this.pageableValidator=pageableValidator;
    }
-
-   private  final Set<String> Allowed_SORT_FIELD= Set.of("category","price", "name" ,"stock");
+    private  final Set<String> ALLOWED_SORT_FIELD= Set.of("category", "price", "stock","companyName");
 
 //Pagination
 //   public Page<ProductDto>  getProducts(int   pageNumber , int pageSize)
@@ -40,19 +39,21 @@ public class ProductService {
 //
 //      return products;
 //   }
-
+   //pagination + filtering
    public Slice<ProductDto> getProductByCategory(int pageNumber, int pageSize , String category)
    {
       Pageable pageable=PageRequest.of(pageNumber,pageSize );
       return productRepository.findByCategory(category, pageable);
 
+
    }
+
 //Sorting
 
   public List<ProductDto> getSortedProduct(String sortBy ,String direction )
   {
 
-     if(!Allowed_SORT_FIELD.contains(sortBy))
+     if(!ALLOWED_SORT_FIELD.contains(sortBy))
      {
         throw new IllegalArgumentException("Wrong sorted filed");
      }
@@ -62,9 +63,12 @@ public class ProductService {
                 :Sort.by(sortBy).ascending();
 
 
+
      return productRepository.findAllProjectBy(sort);
 
   }
+
+
   // multi parameter sorting
    public List<ProductDto> getSortedProduct(List<String> sortList)
    {
@@ -74,7 +78,9 @@ public class ProductService {
    }
    public Page<ProductDto> getSortedProduct(Pageable pageable)
    {
-    pageableValidator.pageValidator(pageable);
+
+    PageableValidator.pageValidator(pageable, ALLOWED_SORT_FIELD);
+       //pageableValidator.pageValidator(pageable);
    return productRepository.findAllProjectBy(pageable);
    }
    //Filter+ Dynamic Filter + sorting + Pagination
@@ -85,7 +91,8 @@ public class ProductService {
 
 
      Specification<Product> specification= CriteriaBuilder.build(name,categories,minPrice,maxPrice,minStock,maxStock);
-        pageableValidator.pageValidator(pageable);
+        PageableValidator.pageValidator(pageable,ALLOWED_SORT_FIELD);
+        //pageableValidator.pageValidator(pageable);
         return productRepository.findBy(specification,
                 q-> q.as(ProductDto.class).page(pageable));
 

@@ -5,18 +5,19 @@ import com.tarek.spring_boot_deep_drive.customExpection.InsufficientStockExcepti
 import com.tarek.spring_boot_deep_drive.customExpection.ResourceNotFountException;
 import com.tarek.spring_boot_deep_drive.dto.*;
 import com.tarek.spring_boot_deep_drive.entity.*;
+import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.PageableValidator;
 import com.tarek.spring_boot_deep_drive.repository.OrderItemRepository;
 import com.tarek.spring_boot_deep_drive.repository.OrderRepository;
 import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
 import com.tarek.spring_boot_deep_drive.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -26,6 +27,7 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final OrderItemRepository orderItemRepository;
     private final UserRepository userRepository;
+    private static final Set<String> ALLOWED_SORT_FIELD= Set.of("totalProduct","totalPrice");
     public OrderService(ProductRepository productRepository,
                         OrderRepository orderRepository,
                         OrderItemRepository orderItemRepository,
@@ -79,6 +81,7 @@ public class OrderService {
         //process each requested product
         List<OrderItem> orderItems =new ArrayList<>();
         BigDecimal totalPrice = BigDecimal.ZERO;
+        Integer totalProduct =0;
         for(Map.Entry<Long ,Integer> entry: requestedItems.entrySet())
         {
            Product product= productMap.get(entry.getKey());
@@ -92,6 +95,7 @@ public class OrderService {
 
             BigDecimal subTotal =product.getPrice().multiply(BigDecimal.valueOf(quantity));
           totalPrice=  totalPrice.add(subTotal);
+          totalProduct+=quantity;
 
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
@@ -105,6 +109,8 @@ public class OrderService {
 
         }
 
+
+        order.setTotalProduct(totalProduct);
         order.setOrderItems(orderItems);
         order.setTotalPrice(totalPrice);
         orderRepository.save(order);
@@ -114,6 +120,22 @@ public class OrderService {
      return mapToResponse(order);
 
     }
+
+    @Transactional
+    public Page<OrderResponse> getAllOrders(Pageable pageable, List<Long> orderId, List<Long> userIds, Integer minTotalProduct,
+                                            Integer maxTotalProduct, BigDecimal minTotalPrice ,BigDecimal maxTotalPrice)
+    {
+
+        PageableValidator.pageValidator(pageable,ALLOWED_SORT_FIELD);
+        Specification<Order> orderSpecification =OrderCriteriaBuilder.build(orderId, userIds, minTotalProduct,
+                                                 maxTotalProduct, minTotalPrice, maxTotalPrice);
+       Page<Order>   orders= orderRepository.findAll(orderSpecification, pageable);
+
+      Page<OrderResponse> mapOrder= orders.map(this::mapToResponse);
+      return mapOrder;
+    }
+
+
 
     public OrderResponse mapToResponse(Order order)
     {
@@ -134,6 +156,7 @@ public class OrderService {
                 order.getUser().getId(),
                 order.getId(),
                 order.getStatus().name(),
+                order.getTotalProduct(),
                 order.getTotalPrice(),
                 orderItemResponses,
                 order.getOrderDate()

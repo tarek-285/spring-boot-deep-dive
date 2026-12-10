@@ -9,6 +9,7 @@ public record OrderResponse(
         Long userId,
         Long orderId,
         String status,
+        Integer totaProduct,
         BigDecimal total,
         List<OrderItemResponse> orderItemResponeList,
         LocalDateTime createdAt

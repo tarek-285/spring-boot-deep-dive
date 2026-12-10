@@ -10,9 +10,12 @@ import com.tarek.spring_boot_deep_drive.repository.OrderItemRepository;
 import com.tarek.spring_boot_deep_drive.repository.OrderRepository;
 import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +43,29 @@ public class OrderController {
        return ResponseEntity.created(location).body(orderResponse);
 
     }
+    @GetMapping
+    public ResponseEntity<Page<OrderResponse>> getAllOrders(Pageable pageable,
+                                                            @RequestParam(required = false) List<Long>orderIds,
+                                                            @RequestParam(required = false) List<Long> userIds,
+                                                            @RequestParam(required = false) Integer minTotalProducts,
+                                                            @RequestParam(required = false) Integer maxTotalProducts,
+                                                            @RequestParam(required = false)BigDecimal minTotalPrice ,
+                                                            @RequestParam(required = false) BigDecimal maxTotalPrice)
+
+    {
+
+      Page<OrderResponse> orderResponses=  orderService.getAllOrders(pageable, orderIds, userIds, minTotalProducts, maxTotalProducts, minTotalPrice, maxTotalPrice);
+
+      return ResponseEntity.ok(orderResponses);
+    }
+
+
+    /*@GetMapping("/{id}")
+    public ResponseEntity<OrderResponse> getOrder(@PathVariable Long id)
+    {
+
+    }
+*/
 
 
 }

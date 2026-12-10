@@ -57,8 +57,9 @@ public class ProductController {
     public ResponseEntity<List<ProductDto>> getSortedProduct(
             @RequestParam MultiValueMap<String ,String > param
             ){
-        ;
+        System.out.println(param.get("sort"));
        List<ProductDto> products= productService.getSortedProduct(param.get("sort"));
+
        return ResponseEntity.ok(products);
     }
 //Spring suggest Pageable
