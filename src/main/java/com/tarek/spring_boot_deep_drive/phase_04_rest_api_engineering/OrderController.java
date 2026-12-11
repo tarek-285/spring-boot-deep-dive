@@ -1,15 +1,9 @@
 package com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering;
 
-import com.tarek.spring_boot_deep_drive.customExpection.ResourceNotFountException;
-import com.tarek.spring_boot_deep_drive.dto.CreateOrder;
-import com.tarek.spring_boot_deep_drive.dto.OrderItemResponse;
-import com.tarek.spring_boot_deep_drive.dto.OrderResponse;
-import com.tarek.spring_boot_deep_drive.entity.Order;
-import com.tarek.spring_boot_deep_drive.entity.Product;
-import com.tarek.spring_boot_deep_drive.repository.OrderItemRepository;
-import com.tarek.spring_boot_deep_drive.repository.OrderRepository;
-import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.CreateOrder;
+import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.OrderResponse;
+import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.UpdateOrderRequest;
+import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.UpdateQuantityRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +11,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/order")
+@RequestMapping("/api/orders")
 public class OrderController {
     private final OrderService orderService;
 
@@ -60,12 +53,38 @@ public class OrderController {
     }
 
 
-    /*@GetMapping("/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<OrderResponse> getOrder(@PathVariable Long id)
     {
-
+        return ResponseEntity.ok(orderService.getOrders(id));
     }
-*/
+
+    @PutMapping("/{id}")
+    public ResponseEntity<OrderResponse> updateOrder(@PathVariable Long id,
+                                                     @RequestBody UpdateOrderRequest updateOrderRequest)
+    {
+        OrderResponse orderResponse= orderService.updateOrder(id, updateOrderRequest);
+        return ResponseEntity.ok(orderResponse);
+    }
+
+    //put mapping only for quantity
+    @PatchMapping("/{orderId}/items/{itemId}")
+    public ResponseEntity<OrderResponse> updateOrderItemQuantity(@PathVariable Long orderId,
+                                                                 @PathVariable Long itemId,
+                                                                 @RequestBody UpdateQuantityRequest updateQuantityRequest)
+    {
+
+      OrderResponse orderResponse=  orderService.updateOrderItemQuantity(orderId,itemId,updateQuantityRequest);
+      return ResponseEntity.ok(orderResponse);
+    }
+
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteOrders(@PathVariable Long id)
+    {
+        orderService.deleteOrdes(id);
+        return ResponseEntity.noContent().build();
+    }
 
 
 }

@@ -1,11 +1,12 @@
 package com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering;
 
+import com.tarek.spring_boot_deep_drive.customExpection.BadRequestException;
 import com.tarek.spring_boot_deep_drive.customExpection.DuplicateResourceFoundException;
 import com.tarek.spring_boot_deep_drive.customExpection.InsufficientStockException;
 import com.tarek.spring_boot_deep_drive.customExpection.ResourceNotFountException;
-import com.tarek.spring_boot_deep_drive.dto.*;
 import com.tarek.spring_boot_deep_drive.entity.*;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.PageableValidator;
+import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.*;
 import com.tarek.spring_boot_deep_drive.repository.OrderItemRepository;
 import com.tarek.spring_boot_deep_drive.repository.OrderRepository;
 import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
@@ -46,7 +47,7 @@ public class OrderService {
       User user =  userRepository.findById(createOrder.userId()).orElseThrow(
                 ()->new ResourceNotFountException("User not Found with id: "+createOrder.userId()));
 
-      //Reject duplicate product item reqeust
+          //Reject duplicate product item reqeust
         Map<Long ,Integer> requestedItems= new LinkedHashMap<>();
 
         for(OrderItemRequest orderItemRequest: createOrder.oderItems())
@@ -92,10 +93,9 @@ public class OrderService {
             {
                 throw new InsufficientStockException("Insufficient stock for "+product.getName());
             }
-
             BigDecimal subTotal =product.getPrice().multiply(BigDecimal.valueOf(quantity));
-          totalPrice=  totalPrice.add(subTotal);
-          totalProduct+=quantity;
+            totalPrice=  totalPrice.add(subTotal);
+            totalProduct+=quantity;
 
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
@@ -136,12 +136,202 @@ public class OrderService {
     }
 
 
+    //Put replace
+  @Transactional
+    public OrderResponse updateOrder(Long orderId, UpdateOrderRequest orderRequest)
+    {
+
+
+        if(orderRequest.itemRequests()==null)
+        {
+            throw new BadRequestException("At least one item mandatory for for update the order: "+ orderId);
+        }
+
+        User user= userRepository.findById(orderRequest.userId())
+                .orElseThrow(()-> new ResourceNotFountException("User not fount with id"+orderRequest.userId()));
+
+
+
+        //Order existence
+        Order order = orderRepository.findById(orderId).orElseThrow(
+                ()-> new ResourceNotFountException("Order not found with orderId: "+orderId)
+        );
+
+
+        //Duplicate product id validation
+
+        Map<Long ,Integer> requestedItems = new LinkedHashMap<>();
+
+
+
+        for(OrderItemRequest orderItemRequest: orderRequest.itemRequests())
+        {
+
+            if(requestedItems.putIfAbsent(orderItemRequest.productId(), orderItemRequest.quantity()) != null)
+            {
+                throw  new BadRequestException("Requested product found more than 1 times: "+orderItemRequest.productId());
+            }
+
+        }
+
+
+
+
+        //Collect all product from db : new product + old product
+
+        Set<Long> productIds = new HashSet<>(requestedItems.keySet());
+
+        order.getOrderItems().forEach(item-> productIds.add(item.getProduct().getId()));
+
+        System.out.println("Is product query executed????/");
+
+        List<Product> products= productRepository.findAllProductForUpdate(productIds);
+
+
+        //Map for product id and product
+
+       Map<Long, Product> productMap= products.stream().collect(Collectors.toMap(Product::getId , Function.identity()));
+
+        //Product availability
+         if(productMap.size()!= productIds.size())
+         {
+             throw new ResourceNotFountException("Some products are not available");
+         }
+
+
+        //Replace old stock in product
+        for(OrderItem orderItem: order.getOrderItems())
+        {
+          Product oldProduct=  productMap.get(orderItem.getProduct().getId());
+          oldProduct.setStock(oldProduct.getStock()+orderItem.getQuantity());
+        }
+
+
+        //Set Total price total product zero clear old orderItem
+        order.getOrderItems().clear();
+        order.setTotalProduct(0);
+        order.setTotalPrice(BigDecimal.ZERO);
+
+
+        //Process new orderItem request
+        List<OrderItem> orderItems= new ArrayList<>();
+        //orderItem create, check stock quantity , update product stock ,set subtotal , set product , setOrder ,update totalProduct , totalPrice ,
+
+         Integer totalProduct= 0;
+         BigDecimal totalPrice=BigDecimal.ZERO;
+        for(Map.Entry<Long,Integer>orderItementry: requestedItems.entrySet())
+        {
+            OrderItem orderItem= new OrderItem();
+            orderItem.setOrder(order);
+            Product product = productMap.get(orderItementry.getKey());
+            if(orderItementry.getValue()>product.getStock())
+            {
+                throw new ResourceNotFountException("Requested stock quantity not available for product: "+product.getName()+" id: "+product.getId());
+            }
+            product.setStock(product.getStock()-orderItementry.getValue());
+
+            BigDecimal subtotalPrice= product.getPrice().multiply(BigDecimal.valueOf(orderItementry.getValue()));
+            totalProduct+=orderItementry.getValue();
+            totalPrice= totalPrice.add(subtotalPrice);
+
+            orderItem.setQuantity(orderItementry.getValue());
+            orderItem.setProduct(product);
+            orderItem.setSubTotal(subtotalPrice);
+            orderItem.setUnitePrice(product.getPrice());
+            orderItems.add(orderItem);
+        }
+
+
+        //Update the Order;
+        //save order
+        //return response
+        for(OrderItem orderIte: orderItems)
+        {
+            order.getOrderItems().add(orderIte);
+        }
+        order.setTotalProduct(totalProduct);
+        order.setTotalPrice(totalPrice);
+
+        return mapToResponse(order);
+
+
+
+    }
+
+
+
+    //Patch update order item quantity
+    @Transactional
+    public OrderResponse updateOrderItemQuantity(Long orderId, Long itemId ,UpdateQuantityRequest updateQuantityRequest)
+    {
+      User user =userRepository.findById(updateQuantityRequest.userId())
+              .orElseThrow(()-> new ResourceNotFountException("User not found with id: "+updateQuantityRequest.userId()));
+      Order order = orderRepository.findById(orderId)
+              .orElseThrow(()-> new ResourceNotFountException("Order not found with id: "+ orderId));
+
+      OrderItem orderItem = order.getOrderItems().stream().
+              filter(orderItems-> orderItems.getId().equals(itemId))
+              .findFirst()
+              .orElseThrow(()-> new ResourceNotFountException("Order item  id not found with id "+itemId));
+
+
+
+        Product product= productRepository.findByIdForUpdate(orderItem.getProduct().getId())
+                        .orElseThrow(()->  new ResourceNotFountException("Product not found with id id: " + orderItem.getProduct().getId()));
+
+        Integer oldQuantity = orderItem.getQuantity();
+        Integer difference = updateQuantityRequest.quantity()-oldQuantity;
+
+        if(difference>product.getStock())
+        {
+            throw new InsufficientStockException("Insufficient stock for product "+ product.getId());
+        }
+
+        //set the request quantity
+        orderItem.setQuantity(updateQuantityRequest.quantity());
+        //update the product stock
+        product.setStock(product.getStock()- difference) ;
+
+        recalculateOrder(order,orderItem , difference);
+
+        return mapToResponse(order);
+
+
+
+
+
+
+
+    }
+
+
+
+
+    public void deleteOrdes(Long id)
+    {
+      Order order=  orderRepository.findById(id).orElseThrow(()-> new ResourceNotFountException("Order not found with id: "+id));
+      orderRepository.delete(order);
+    }
+
+
+    private void recalculateOrder(Order order,OrderItem orderItem, Integer dif) {
+
+      // OrderItem orderItem= order.getOrderItems().get(itemId.intValue());
+       BigDecimal newSubTotal= orderItem.getUnitePrice().multiply(BigDecimal.valueOf(orderItem.getQuantity()));
+
+       order.setTotalPrice(order.getTotalPrice().add(newSubTotal).subtract(orderItem.getSubTotal()));
+
+       orderItem.setSubTotal(newSubTotal);
+       order.setTotalProduct(order.getTotalProduct()+dif);
+
+    }
 
     public OrderResponse mapToResponse(Order order)
     {
         List<OrderItemResponse> orderItemResponses =
                 order.getOrderItems().stream().map( item->
                         new OrderItemResponse(
+                                item.getId(),
                                 item.getProduct().getId(),
                                 item.getProduct().getName(),
                                 item.getQuantity(),
@@ -164,4 +354,9 @@ public class OrderService {
         );
     }
 
+    public OrderResponse getOrders(Long id) {
+
+        Order order= orderRepository.findById(id).orElseThrow(()-> new ResourceNotFountException("Order not found with id: "+id));
+        return mapToResponse(order);
+    }
 }

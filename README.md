@@ -308,3 +308,23 @@ Method tells the server what kind of operation the client intends to perform
 - delete an order *DELETE api/order/id* no body
 
 
+### Implementation of HTTP Methods
+
+#### Order Resource
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/orders` | Create a new order |
+| GET | `/api/orders` | Retrieve all orders |
+| GET | `/api/orders/{id}` | Retrieve a specific order |
+| PUT | `/api/orders/{id}` | Fully replace an order |
+| PATCH | `/api/orders/{id}` | Partially update an order |
+| DELETE | `/api/orders/{id}` | Delete an order |
+
+#### Collection Retrieval Features
+
+- Dynamic filtering using JPA Specifications
+- Pagination using `Pageable` and `PageRequest`
+- Multi-field sorting
+- DTO-based response mapping
+- Custom exception handling and global exception handling

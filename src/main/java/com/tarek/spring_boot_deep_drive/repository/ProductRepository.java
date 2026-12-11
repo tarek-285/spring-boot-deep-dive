@@ -15,6 +15,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product,Long>, JpaSpecificationExecutor<Product> {
     @Query("""
@@ -37,6 +38,9 @@ from Product p
 where p.id IN :ids
 """)
     List<Product> findAllProductForUpdate(@Param("ids") Collection<Long> ids);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p from Product p where p.id = :id")
+    Optional<Product> findByIdForUpdate(@Param("id") Long id);
 
     Page<ProductDto> findAllProjectBy(Pageable pageable);
     // List<ProductDto> findAllProjectBy(Pageable pageable);
