@@ -46,6 +46,7 @@ where p.id IN :ids
     // List<ProductDto> findAllProjectBy(Pageable pageable);
     Slice<ProductDto> findByCategory(String category , Pageable pageable);
     List<ProductDto>findAllProjectBy(Sort sort);
+    Optional<ProductDto> findProjectById(Long id);
 
 
 }

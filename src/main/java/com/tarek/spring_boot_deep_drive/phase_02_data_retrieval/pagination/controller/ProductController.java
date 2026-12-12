@@ -1,15 +1,20 @@
 package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.controller;
 
+import com.tarek.spring_boot_deep_drive.customExpection.ResourceNotFountException;
+import com.tarek.spring_boot_deep_drive.customExpection.ResponseException;
 import com.tarek.spring_boot_deep_drive.dto.ProductDto;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service.ProductService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -78,6 +83,12 @@ public class ProductController {
 
        Page<ProductDto> p = productService.getAllProducts(pageable,name,category,minPrice,maxPrice,minStock,maxStock);
         return ResponseEntity.ok(p);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductDto> getProduct(@PathVariable Long id)
+    {
+        return ResponseEntity.ok(productService.getProduct(id));
     }
 
 

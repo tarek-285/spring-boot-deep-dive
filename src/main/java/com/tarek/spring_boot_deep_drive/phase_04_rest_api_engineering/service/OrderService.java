@@ -1,9 +1,6 @@
-package com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering;
+package com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.service;
 
-import com.tarek.spring_boot_deep_drive.customExpection.BadRequestException;
-import com.tarek.spring_boot_deep_drive.customExpection.DuplicateResourceFoundException;
-import com.tarek.spring_boot_deep_drive.customExpection.InsufficientStockException;
-import com.tarek.spring_boot_deep_drive.customExpection.ResourceNotFountException;
+import com.tarek.spring_boot_deep_drive.customExpection.*;
 import com.tarek.spring_boot_deep_drive.entity.*;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.PageableValidator;
 import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.*;
@@ -127,7 +124,7 @@ public class OrderService {
     {
 
         PageableValidator.pageValidator(pageable,ALLOWED_SORT_FIELD);
-        Specification<Order> orderSpecification =OrderCriteriaBuilder.build(orderId, userIds, minTotalProduct,
+        Specification<Order> orderSpecification = OrderCriteriaBuilder.build(orderId, userIds, minTotalProduct,
                                                  maxTotalProduct, minTotalPrice, maxTotalPrice);
        Page<Order>   orders= orderRepository.findAll(orderSpecification, pageable);
 
@@ -226,7 +223,7 @@ public class OrderService {
             Product product = productMap.get(orderItementry.getKey());
             if(orderItementry.getValue()>product.getStock())
             {
-                throw new ResourceNotFountException("Requested stock quantity not available for product: "+product.getName()+" id: "+product.getId());
+                throw new InsufficientStockException("Insufficient stock  for product: "+product.getName());
             }
             product.setStock(product.getStock()-orderItementry.getValue());
 
@@ -355,6 +352,7 @@ public class OrderService {
     }
 
     public OrderResponse getOrders(Long id) {
+
 
         Order order= orderRepository.findById(id).orElseThrow(()-> new ResourceNotFountException("Order not found with id: "+id));
         return mapToResponse(order);

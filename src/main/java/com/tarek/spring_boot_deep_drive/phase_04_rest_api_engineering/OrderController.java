@@ -4,6 +4,7 @@ import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.Create
 import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.OrderResponse;
 import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.UpdateOrderRequest;
 import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.UpdateQuantityRequest;
+import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.service.OrderService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -68,13 +69,13 @@ public class OrderController {
     }
 
     //put mapping only for quantity
-    @PatchMapping("/{orderId}/items/{itemId}")
-    public ResponseEntity<OrderResponse> updateOrderItemQuantity(@PathVariable Long orderId,
+    @PatchMapping("/{id}/items/{itemId}")
+    public ResponseEntity<OrderResponse> updateOrderItemQuantity(@PathVariable Long id,
                                                                  @PathVariable Long itemId,
                                                                  @RequestBody UpdateQuantityRequest updateQuantityRequest)
     {
 
-      OrderResponse orderResponse=  orderService.updateOrderItemQuantity(orderId,itemId,updateQuantityRequest);
+      OrderResponse orderResponse=  orderService.updateOrderItemQuantity(id,itemId,updateQuantityRequest);
       return ResponseEntity.ok(orderResponse);
     }
 

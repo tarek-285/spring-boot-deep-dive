@@ -1,5 +1,6 @@
 package com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.service;
 
+import com.tarek.spring_boot_deep_drive.customExpection.ResourceNotFountException;
 import com.tarek.spring_boot_deep_drive.dto.ProductDto;
 import com.tarek.spring_boot_deep_drive.entity.Product;
 import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
@@ -102,6 +103,9 @@ public class ProductService {
     }
 
 
-
-
+    public ProductDto getProduct(Long id) {
+     return   productRepository.findProjectById(id).orElseThrow(
+               ()-> new ResourceNotFountException("Product Not Found with id "+id)
+       );
+    }
 }
