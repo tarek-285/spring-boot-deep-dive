@@ -312,14 +312,14 @@ Method tells the server what kind of operation the client intends to perform
 
 #### Order Resource
 
-| HTTP Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/orders` | Create a new order |
-| GET | `/api/orders` | Retrieve all orders |
-| GET | `/api/orders/{id}` | Retrieve a specific order |
-| PUT | `/api/orders/{id}` | Fully replace an order |
-| PATCH | `/api/orders/{id}` | Partially update an order |
-| DELETE | `/api/orders/{id}` | Delete an order |
+| HTTP Method | Endpoint                          | Purpose                                 |
+|---|-----------------------------------|-----------------------------------------|
+| POST | `/api/orders`                     | Create a new order                      |
+| GET | `/api/orders`                     | Retrieve all orders                     |
+| GET | `/api/orders/{id}`                | Retrieve a specific order               |
+| PUT | `/api/orders/{id}`                | Fully replace an order                  |
+| PATCH | `/api/orders/{id}/items/{itemId}` | Partially update an order item quantity |
+| DELETE | `/api/orders/{id}`                | Delete an order                         |
 
 #### Collection Retrieval Features
 
@@ -328,3 +328,251 @@ Method tells the server what kind of operation the client intends to perform
 - Multi-field sorting
 - DTO-based response mapping
 - Custom exception handling and global exception handling
+
+## HTTP STATUS Code
+
+*HTTP status codes are grouped into 5 categories*
+
+| Range | Category                  |
+|-------|---------------------------|
+| 1xx   | `Informational`|
+| 2xx | `Success` |
+| 3xx |  `Redirection` |
+| 4xx | `Client Error` |
+|5xx | `Server Error`|
+
+#### Success Status Code
+*200 ok* &nbsp; The Request succeed Operation complete successfully
+
+*201 Created*   &nbsp; A new Resource was successfully created
+
+*202 Accepted* &nbsp; The server accepted the request for processing 
+but processing isn't complete yet.
+
+*204 No Content* &nbsp; The request succeeded but there is no 
+response body
+
+### Client Error Status Code(4xx) 
+
+- `400 Bad Request`
+<br> The server cannot process the request because the request is invalid or malformed
+  - `invalid JSON`
+  - `invalid pagination parameter`
+  - `validation filaure` *Negative price* , *Negative Age* , 
+  
+
+- `401 unauthorized` 
+<br> The request is not authenticated 
+- `403 Forbidden`
+<br> The request is authenticated but has not permission to access to resource
+<br> user want to access this resource  `GET /api/admin/users`
+
+
+- `404 Not Found `
+<br> The requested resource does not exist  
+- `405 Method Not Allowed`
+<br> The HTTP method is not supported by the target resource
+   - The resource `GET /api/users/{id}` but the request `POST /api/users/{id}`  .Resource exist but method isn't supported 
+
+
+- `409 Conflict`
+   - Registering an email that already exist 
+   - Trying to purchase unavailable stock 
+   - Attempting to cancel an already shipped order
+- `415 Unsupported Media Type `
+
+
+-  `422 Unprocessable Content `
+-  `429 Too Many Requests `
+### Server Error Status Code(5xx)
+
+- `500 Internal Server Error `
+- `502 Bad GateWay`
+- `503 Service Unavilable`
+- `504 GateWay TimeOut `
+
+
+### Global Exception Handling & CustomException
+
+Centralized exception management using Spring's `@RestControllerAdvice` and `@ExceptionHandler` to handle application-wide exceptions.
+
+- Provides consistent error responses across REST API endpoints.
+- Separates exception handling logic from business logic.
+- Handles custom application exceptions and common HTTP exceptions.
+- Returns meaningful error messages with appropriate HTTP status codes.
+- Improves API consistency and maintainability.
+
+*Spring Provides:*
+
+- `@ExceptionHandler`
+- `@ControllerAdvice`
+- `@RestControllerAdvice`
+- `@ResponseEntity`
+- `@ProblemDetails`
+
+#### @ExceptionHandler
+It identifies a method that handles a particular exception.
+
+```java
+import com.tarek.spring_boot_deep_drive.customExpection.ResourceNotFountException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+@ExceptionHandler(ResourceNotFountException.class)
+public ResponseEntity<String> handleNotFount(ResourceNotFountException ex) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+}
+```
+This method handles ResourceNotFoundException .
+Without `@ControllerAdvice` or `@RestControllerAdvice` it primarily handles exceptions raised within that class it belong.
+
+ We need a class that can act as a centralized class of all class so that exception handling methods can handle any class's raised exception 
+
+`@RestControllerAdvice` / `@ControllerAdvice` make makes a class centralized of all controller class .
+
+```java
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandling {
+
+    @ExceptionHandler(ResourceNotFountException.class)
+    public ResponseEntity<String> handleNotFount(ResourceNotFountException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    } 
+    
+}
+```
+Now any controller class raised a ResourceNotFoundException it handle by this method of `GlobalExceptionHadling` class
+
+#### Build A Professional Error Response 
+Return a professional response instead of a String 
+```json
+{
+  "timestamp" : "2026-12-12-12:30",
+  "status" : 404,
+  "error": "NOT Found",
+  "message": "Product not found with id: 533",
+  "Path": "/api/proudct/533"
+}
+```
+
+To send this response we can create ApiError Dto or can use Spring Framework 6 induced `ProblemDetails` ,standardized HTTP method problem details format
+
+What is `ProblemDetails`? 
+It represents an HTTP API error in standardized structure
+
+Example:
+
+```json
+{
+  "type": "about-blank",
+  "title": "Not Found",
+  "status": 404,
+  "details": "Product not found with with id: 533",
+  "instance": "/api/products/533"
+}
+```
+We can use custom properties
+```json
+{
+  "type": "about-blank",
+  "title": "Not Found",
+  "status": 404,
+  "details": "Product not found with with id: 533",
+  "instance": "/api/products/533",
+  "errorCode": "PRODUCT_NOT_FOUND"
+}
+```
+
+### Custom Exception 
+A custom exception is an exception class that we create our  to represent a specific error or exceptional condition in your application.
+
+Java already provides built-in exceptions, such as:
+- NullPointerException
+- IllegalArgumentException
+- IllegalStateException
+- RuntimeException
+
+But these exceptions are too generic .Not out application or business specific .
+So for our application specific or business specific exception we handle by creating custom exception class 
+- `ResourceNotFoundException`
+- `InsufficientStockException`
+- `EmailAlreadyFoundException`
+- `DuplicateResourceFoundException`
+
+#### Design a custom Exception 
+- Create an abstract BusinessException class 
+- Than create business specificException 
+- Same way for first an Abstract class for ApplicationException , SecurityException , 
+
+
+`BusinessException`
+```java
+public abstract class BusinessException extends RuntimeException{
+    protected BusinessException(String message)
+    {
+        super(message);
+    }
+}
+
+```
+`ResourceNotFoundException`
+```java
+public class ResourceNotFoundException extends BusinessException{
+    public ResourceNotFoundException(String message)
+    {
+        super(message);
+    }
+}
+```
+`EmailAlradyFoundException `
+
+```java
+import com.tarek.spring_boot_deep_drive.customExpection.BusinessException;
+
+public class EmailAlreadyFoundException extends BusinessException {
+    public EmailAlreadyFoundException(String message)
+    {
+        super(message);
+    }
+}
+
+```
+
+
+
+ 
+
+### DTO for Request and Response Validation
+
+**DTO** stands for **Data Transfer Object**. Exposing JPA entities directly in controller endpoints introduces security risks (such as over-posting vulnerabilities) and tightly couples the API contract to the database schema.
+
+Instead of exposing entities, we use separate Request and Response DTOs so only client-relevant fields cross the API boundary:
+
+- **Request DTOs:** Define exact input fields accepted from the client and enforce validation rules at the controller layer using Jakarta Bean Validation (`@Valid`, `@NotBlank`, `@Email`, `@Positive`).
+- **Response DTOs:** Shape outgoing payloads to hide sensitive or internal database columns (e.g., `passwordHash`, audit flags) and flatten nested entity relationships.
+- **Java `record` Types:** Ideal for DTOs because they provide concise, immutable data carriers with built-in constructors, getters, `equals()`, and `hashCode()`.
+
+#### Example
+
+```java
+// Request DTO with validation constraints
+public record CreateUserRequest(
+        @NotBlank(message = "Name is required") 
+        String name,
+        @Email(message = "Invalid email format")
+         String email
+         
+) {}
+
+// Response DTO exposing only safe client fields
+public record UserResponse(
+        Long id,
+        String name,
+        String email
+) {}
+
+
