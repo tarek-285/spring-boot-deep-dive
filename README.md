@@ -250,6 +250,12 @@ for creating predicate/method that helps latter in building a dynamic query.
 In a criteria building class we implement a specification instance.
 And then join all predicate dynamically based on request parameter.
 
+## 03 Spring BootInternals 
+
+### Event
+
+
+
 ## 04 Rest Api Engineering 
 
 ### Rest API foundation 

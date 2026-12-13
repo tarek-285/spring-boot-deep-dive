@@ -3,11 +3,13 @@ package com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.service;
 import com.tarek.spring_boot_deep_drive.customExpection.*;
 import com.tarek.spring_boot_deep_drive.entity.*;
 import com.tarek.spring_boot_deep_drive.phase_02_data_retrieval.pagination.validation.PageableValidator;
+import com.tarek.spring_boot_deep_drive.phase_03_springboot_internal.dto.OrderPlaceEvent;
 import com.tarek.spring_boot_deep_drive.phase_04_rest_api_engineering.dto.*;
 import com.tarek.spring_boot_deep_drive.repository.OrderItemRepository;
 import com.tarek.spring_boot_deep_drive.repository.OrderRepository;
 import com.tarek.spring_boot_deep_drive.repository.ProductRepository;
 import com.tarek.spring_boot_deep_drive.repository.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,16 +27,19 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final OrderItemRepository orderItemRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private static final Set<String> ALLOWED_SORT_FIELD= Set.of("totalProduct","totalPrice");
     public OrderService(ProductRepository productRepository,
                         OrderRepository orderRepository,
                         OrderItemRepository orderItemRepository,
-                        UserRepository userRepository)
+                        UserRepository userRepository,
+                        ApplicationEventPublisher publisher)
     {
         this.orderRepository = orderRepository;
         this.productRepository= productRepository;
         this.orderItemRepository= orderItemRepository;
         this.userRepository=userRepository;
+        this.eventPublisher = publisher;
     }
 
 
@@ -110,7 +115,14 @@ public class OrderService {
         order.setTotalProduct(totalProduct);
         order.setOrderItems(orderItems);
         order.setTotalPrice(totalPrice);
-        orderRepository.save(order);
+      Order myOrder= orderRepository.save(order);
+        eventPublisher.publishEvent(
+                new OrderPlaceEvent(
+                        myOrder.getId(),
+                        myOrder.getUser().getId(),
+                        myOrder.getTotalPrice()
+                )
+        );
 
 
 
