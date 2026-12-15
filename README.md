@@ -582,3 +582,120 @@ public record UserResponse(
 ) {}
 
 
+```
+
+
+### API Versioning
+
+API versioning is a way to manage changes in an API without breaking existing clients.
+
+As an application grows, sometimes we need to change the request or response structure, add new features, or modify existing API behavior. These changes may affect clients that are already using the API.
+
+API versioning allows us to maintain multiple versions of an API so existing clients can continue using the older version while new clients use the updated one.
+
+#### API Versioning Strategies
+
+There are different ways to handle API versioning.
+
+**1. URI Versioning**
+
+The version is included in the URL.
+
+```http
+GET /api/v1/users
+GET /api/v2/users
+```
+
+This is one of the simplest approaches. We can maintain separate controllers for different API versions.
+
+```java
+@RestController
+@RequestMapping("/api/v1/users")
+public class UserV1Controller {
+
+    @GetMapping
+    public String getUsers() {
+        return "Users from V1";
+    }
+}
+```
+
+```java
+@RestController
+@RequestMapping("/api/v2/users")
+public class UserV2Controller {
+
+    @GetMapping
+    public String getUsers() {
+        return "Users from V2";
+    }
+}
+```
+
+**2. Request Parameter Versioning**
+
+The version is passed as a query parameter.
+
+```http
+GET /api/users?version=1
+GET /api/users?version=2
+```
+
+Spring MVC supports this using the `params` attribute of `@GetMapping`.
+
+```java
+@GetMapping(value = "/users", params = "version=1")
+public String getUsersV1() {
+    return "Users from V1";
+}
+```
+
+**3. Custom Header Versioning**
+
+The client sends the version through an HTTP header.
+
+```http
+GET /api/users
+X-API-VERSION: 1
+```
+
+We can handle this using the `headers` attribute.
+
+```java
+@GetMapping(value = "/users", headers = "X-API-VERSION=1")
+public String getUsersV1() {
+    return "Users from V1";
+}
+```
+
+**4. Media Type Versioning**
+
+Here, the API version is specified through the `Accept` header using a custom media type.
+
+```http
+GET /api/users
+Accept: application/vnd.company.v1+json
+```
+
+Spring MVC supports this through the `produces` attribute.
+
+```java
+@GetMapping(
+    value = "/users",
+    produces = "application/vnd.company.v1+json"
+)
+public String getUsersV1() {
+    return "Users from V1";
+}
+```
+
+#### Comparison
+
+| Strategy | Version Location |
+|---|---|
+| URI Versioning | URL path |
+| Request Parameter | Query parameter |
+| Custom Header | HTTP header |
+| Media Type | Accept header |
+
+**Note:** URI versioning is straightforward to implement and understand. The other approaches keep the version outside the URL and use HTTP request information to identify the required API version.
